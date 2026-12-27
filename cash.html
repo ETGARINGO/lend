@@ -1,162 +1,142 @@
-from pathlib import Path
 
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a2d">
-  <title>3R Lending | Loan Management System</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>3R Lending System</title>
+
   <style>
-    :root{--navy:#101a2d;--navy2:#172640;--gold:#d9ad58;--gold2:#f0d18d;--bg:#f4f6fa;--surface:#fff;--text:#172033;--muted:#7c8799;--line:#e8ecf2;--green:#15966b;--red:#d94d58;--blue:#3977d5;--shadow:0 10px 30px rgba(22,37,62,.07)}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
-    .app{display:flex;min-height:100vh}.sidebar{width:258px;background:var(--navy);color:#d8e0ed;padding:24px 16px;position:fixed;inset:0 auto 0 0;z-index:20;display:flex;flex-direction:column}
-    .brand{display:flex;align-items:center;gap:12px;padding:2px 10px 28px;border-bottom:1px solid #ffffff17}.logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#f3d89d,#b98536);display:grid;place-items:center;color:#142038;font-family:Manrope;font-weight:900;font-size:16px;box-shadow:0 5px 18px #d9ad5833}.brand h1{font:800 16px Manrope;margin:0;color:#fff;letter-spacing:.3px}.brand small{color:#9eacc1;font-size:11px;display:block;margin-top:3px;letter-spacing:1.5px}
-    .nav-label{font-size:10px;font-weight:700;color:#71819a;letter-spacing:1.5px;padding:24px 12px 9px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#aebbd0;text-align:left;padding:11px 13px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:12px;transition:.2s}.nav button:hover,.nav button.active{background:#ffffff12;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:20px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;padding:16px 12px;color:#8796ad;font-size:11px;border-top:1px solid #ffffff17;line-height:1.7}
-    .main{margin-left:258px;width:calc(100% - 258px);min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:10}.crumb{font:700 17px Manrope}.top-right{display:flex;align-items:center;gap:17px}.today{font-size:12px;color:var(--muted)}.user{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700}.avatar{width:34px;height:34px;border-radius:50%;background:#f4e8cf;color:#76531c;display:grid;place-items:center;font-weight:800}
-    .content{padding:30px 34px 50px;max-width:1600px;margin:auto}.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;gap:16px}.eyebrow{font-size:10px;color:#ad813b;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.page-head h2{font:800 25px Manrope;margin:5px 0}.page-head p{margin:0;color:var(--muted);font-size:13px}.btn{border:0;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:8px}.btn-primary{background:var(--navy);color:#fff}.btn-gold{background:var(--gold);color:#1a2436}.btn-light{background:#f0f3f8;color:#344158}.btn-danger{background:#fff0f1;color:var(--red)}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.stat{background:var(--surface);padding:19px 20px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:600}.stat-icon{width:34px;height:34px;border-radius:10px;background:#f7f0e3;color:#a8782e;display:grid;place-items:center;font-size:16px}.stat-value{font:800 24px Manrope;margin:13px 0 4px}.stat-foot{font-size:10px;color:var(--muted)}.stat-foot strong{color:var(--green)}
-    .grid-main{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-bottom:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:0}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h3{font:800 13px Manrope;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.panel-body{padding:18px 20px}.chart-wrap{height:245px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick{border:1px solid var(--line);border-radius:11px;padding:14px;text-align:left;background:#fff}.quick:hover{border-color:#d7b46f;background:#fffcf6}.quick span{font-size:19px}.quick b{display:block;font-size:12px;margin-top:8px}.quick small{color:var(--muted);font-size:10px}
-    .table-panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.search{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;font-size:11px;min-width:210px;outline:none}.search:focus,input:focus,select:focus,textarea:focus{border-color:#c69b4e!important;box-shadow:0 0 0 3px #d9ad5822}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{background:#fafbfd;color:#8993a3;font-size:9px;text-transform:uppercase;letter-spacing:.8px;text-align:left;padding:13px 17px;font-weight:800}td{padding:14px 17px;border-top:1px solid #f0f2f6;font-size:11px}tbody tr:hover{background:#fcfcfd}.name-cell{font-weight:700;color:#27344b}.sub-cell{font-size:10px;color:var(--muted);margin-top:3px}.money{font-weight:700;font-variant-numeric:tabular-nums}.badge{display:inline-block;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:800}.badge.active,.badge.paid{background:#e7f7f0;color:#16835f}.badge.pending{background:#fff5df;color:#a77722}.badge.overdue,.badge.defaulted{background:#ffeaec;color:#c34450}.badge.closed{background:#edf0f5;color:#68758a}.action{border:0;background:transparent;color:#69778c;font-size:17px}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
-    .section{display:none}.section.active{display:block}.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.info-card{padding:18px;background:#fff;border:1px solid var(--line);border-radius:13px}.info-card h4{margin:0 0 8px;font:800 12px Manrope}.info-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
-    .modal-backdrop{position:fixed;inset:0;background:#101a2d88;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}.modal-backdrop.show{display:flex}.modal{background:#fff;width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:16px;box-shadow:0 25px 80px #08132655}.modal-head{padding:20px 23px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{font:800 16px Manrope;margin:0}.close{border:0;background:#f1f3f7;border-radius:8px;width:30px;height:30px;font-size:18px}.modal-body{padding:22px 23px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:10px;font-weight:800;color:#647187}.field input,.field select,.field textarea{width:100%;border:1px solid #e2e7ee;border-radius:8px;padding:10px 11px;font-size:12px;outline:none;background:#fff}.field textarea{min-height:70px;resize:vertical}.modal-foot{padding:15px 23px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}.notice{font-size:10px;color:var(--muted);line-height:1.6;margin-top:12px}.toast{position:fixed;bottom:24px;right:24px;background:#172640;color:#fff;padding:12px 17px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;z-index:80}.toast.show{opacity:1;transform:none}
-    .mobile-menu{display:none;border:0;background:#f0f2f6;border-radius:8px;padding:8px}.report-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}.report-row:last-child{border:0}
-    @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.cards-3{grid-template-columns:1fr 1fr}}
-    @media(max-width:720px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:none;box-shadow:15px 0 50px #0004}.main{margin:0;width:100%}.topbar{height:64px;padding:0 16px}.mobile-menu{display:block}.crumb{font-size:14px}.today{display:none}.content{padding:22px 15px 35px}.page-head{align-items:flex-start;flex-direction:column}.page-head h2{font-size:22px}.stats{gap:9px}.stat{padding:14px}.stat-value{font-size:19px}.stat-top{font-size:10px}.stat-icon{width:29px;height:29px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.cards-3{grid-template-columns:1fr}.search{min-width:0;width:100%}.toolbar{width:100%}.panel-head{align-items:flex-start;flex-direction:column}.quick-grid{gap:8px}}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: #101827;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      height: 58px;
+      min-height: 58px;
+      background: #101827;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid #c49a35;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .brand span {
+      color: #e0b64d;
+    }
+
+    .open-btn {
+      background: #c49a35;
+      color: #101827;
+      padding: 9px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: #f4f5f7;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: white;
+    }
+
+    .footer {
+      height: 25px;
+      min-height: 25px;
+      background: #101827;
+      color: #aab2bf;
+      text-align: center;
+      font-size: 10px;
+      padding: 6px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        height: 50px;
+        min-height: 50px;
+        padding: 0 10px;
+      }
+
+      .brand {
+        font-size: 14px;
+      }
+
+      .open-btn {
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+
+      .footer {
+        display: none;
+      }
+    }
   </style>
 </head>
+
 <body>
-<div class="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="brand"><div class="logo">3R</div><div><h1>3R LENDING</h1><small>LOAN MANAGEMENT</small></div></div>
-    <div class="nav-label">WORKSPACE</div>
-    <nav class="nav" id="navigation">
-      <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
-      <button data-page="borrowers"><span class="ico">♙</span>Borrowers</button>
-      <button data-page="loans"><span class="ico">▤</span>Loans</button>
-      <button data-page="payments"><span class="ico">₱</span>Payments</button>
-      <button data-page="ledger"><span class="ico">▥</span>Loan Ledger</button>
-      <button data-page="reports"><span class="ico">▧</span>Reports</button>
-    </nav>
-    <div class="nav-label">SYSTEM</div>
-    <nav class="nav"><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
-    <div class="side-bottom">3R Lending System<br><span id="systemDate"></span><br>Secure • Organized • Accountable</div>
-  </aside>
-  <main class="main">
-    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb" id="crumb">Dashboard</div></div><div class="top-right"><span class="today" id="topDate"></span><div class="user"><div class="avatar">AD</div><span>Administrator</span></div></div></header>
-    <div class="content">
-      <section class="section active" id="page-dashboard">
-        <div class="page-head"><div><div class="eyebrow">OVERVIEW</div><h2>Dashboard</h2><p>Monitor your lending operations and collection performance.</p></div><button class="btn btn-gold" onclick="openModal('loan')">＋ New Loan</button></div>
-        <div class="stats">
-          <div class="stat"><div class="stat-top">TOTAL PORTFOLIO <span class="stat-icon">₱</span></div><div class="stat-value" id="statPortfolio">₱0.00</div><div class="stat-foot">Outstanding loan balance</div></div>
-          <div class="stat"><div class="stat-top">ACTIVE LOANS <span class="stat-icon">▤</span></div><div class="stat-value" id="statLoans">0</div><div class="stat-foot">Currently running accounts</div></div>
-          <div class="stat"><div class="stat-top">TOTAL BORROWERS <span class="stat-icon">♙</span></div><div class="stat-value" id="statBorrowers">0</div><div class="stat-foot">Registered borrower records</div></div>
-          <div class="stat"><div class="stat-top">COLLECTED THIS MONTH <span class="stat-icon">↗</span></div><div class="stat-value" id="statCollected">₱0.00</div><div class="stat-foot">Recorded payment transactions</div></div>
-        </div>
-        <div class="grid-main">
-          <div class="panel"><div class="panel-head"><div><h3>Collection Overview</h3><p>Monthly payment collection</p></div><span class="badge active">LIVE SUMMARY</span></div><div class="panel-body"><div class="chart-wrap"><canvas id="collectionChart"></canvas></div></div></div>
-          <div class="panel"><div class="panel-head"><div><h3>Quick Actions</h3><p>Common lending activities</p></div></div><div class="panel-body"><div class="quick-grid">
-            <button class="quick" onclick="openModal('borrower')"><span>♙</span><b>Add Borrower</b><small>Register a client</small></button>
-            <button class="quick" onclick="openModal('loan')"><span>▤</span><b>Create Loan</b><small>Release a new loan</small></button>
-            <button class="quick" onclick="openModal('payment')"><span>₱</span><b>Record Payment</b><small>Post a collection</small></button>
-            <button class="quick" onclick="showPage('reports')"><span>▧</span><b>View Reports</b><small>Review performance</small></button>
-          </div></div></div>
-        </div>
-        <div class="table-panel"><div class="panel-head"><div><h3>Recent Loan Accounts</h3><p>Latest loan records and current balances</p></div><button class="btn btn-light" onclick="showPage('loans')">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Loan / Borrower</th><th>Principal</th><th>Total Payable</th><th>Balance</th><th>Due Date</th><th>Status</th></tr></thead><tbody id="recentLoans"></tbody></table></div></div>
-      </section>
-      <section class="section" id="page-borrowers">
-        <div class="page-head"><div><div class="eyebrow">CLIENT MANAGEMENT</div><h2>Borrowers</h2><p>Maintain borrower profiles and contact information.</p></div><button class="btn btn-primary" onclick="openModal('borrower')">＋ Add Borrower</button></div>
-        <div class="table-panel"><div class="panel-head"><div><h3>Borrower Directory</h3><p id="borrowerCount">0 registered borrowers</p></div><div class="toolbar"><input class="search" id="borrowerSearch" placeholder="Search name, ID or contact…" oninput="renderBorrowers()"></div></div><div class="table-wrap"><table><thead><tr><th>Borrower ID</th><th>Borrower Name</th><th>Contact</th><th>Address</th><th>Registered</th><th>Action</th></tr></thead><tbody id="borrowerRows"></tbody></table></div></div>
-      </section>
-      <section class="section" id="page-loans">
-        <div class="page-head"><div><div class="eyebrow">CREDIT MANAGEMENT</div><h2>Loan Accounts</h2><p>Track releases, repayment terms, balances and due dates.</p></div><button class="btn btn-primary" onclick="openModal('loan')">＋ New Loan</button></div>
-        <div class="table-panel"><div class="panel-head"><div><h3>Loan Register</h3><p>All loan accounts</p></div><div class="toolbar"><input class="search" id="loanSearch" placeholder="Search loan or borrower…" oninput="renderLoans()"></div></div><div class="table-wrap"><table><thead><tr><th>Loan ID / Borrower</th><th>Date Released</th><th>Principal</th><th>Rate</th><th>Total Payable</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th></tr></thead><tbody id="loanRows"></tbody></table></div></div>
-      </section>
-      <section class="section" id="page-payments">
-        <div class="page-head"><div><div class="eyebrow">COLLECTION MANAGEMENT</div><h2>Payments</h2><p>Record borrower payments and monitor collection history.</p></div><button class="btn btn-primary" onclick="openModal('payment')">＋ Record Payment</button></div>
-        <div class="table-panel"><div class="panel-head"><div><h3>Payment Transactions</h3><p>Posted collections</p></div><input class="search" id="paymentSearch" placeholder="Search transaction…" oninput="renderPayments()"></div><div class="table-wrap"><table><thead><tr><th>Receipt No.</th><th>Date</th><th>Borrower</th><th>Loan ID</th><th>Amount Paid</th><th>Payment Method</th><th>Reference</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
-      </section>
-      <section class="section" id="page-ledger">
-        <div class="page-head"><div><div class="eyebrow">ACCOUNT HISTORY</div><h2>Loan Ledger</h2><p>Review principal, charges, payments and running balance per account.</p></div><button class="btn btn-light" onclick="window.print()">⎙ Print Ledger</button></div>
-        <div class="panel"><div class="panel-head"><div><h3>Account Ledger</h3><p>Select a loan account to view its transactions.</p></div><select id="ledgerLoan" class="search" onchange="renderLedger()"><option value="">Select loan account</option></select></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Transaction</th><th>Reference</th><th>Debit</th><th>Credit</th><th>Running Balance</th></tr></thead><tbody id="ledgerRows"><tr><td colspan="6" class="empty">Select a loan account to view ledger.</td></tr></tbody></table></div></div>
-      </section>
-      <section class="section" id="page-reports">
-        <div class="page-head"><div><div class="eyebrow">BUSINESS INTELLIGENCE</div><h2>Reports</h2><p>Summary of portfolio, releases, collections and overdue accounts.</p></div><button class="btn btn-light" onclick="window.print()">⎙ Print Report</button></div>
-        <div class="cards-3"><div class="info-card"><h4>Portfolio Summary</h4><div class="report-row"><span>Total Principal Released</span><b id="repPrincipal">₱0.00</b></div><div class="report-row"><span>Total Payable</span><b id="repPayable">₱0.00</b></div><div class="report-row"><span>Outstanding Balance</span><b id="repBalance">₱0.00</b></div></div><div class="info-card"><h4>Collection Summary</h4><div class="report-row"><span>Total Collected</span><b id="repCollected">₱0.00</b></div><div class="report-row"><span>Transactions</span><b id="repTransactions">0</b></div><div class="report-row"><span>Average Payment</span><b id="repAverage">₱0.00</b></div></div><div class="info-card"><h4>Account Status</h4><div class="report-row"><span>Active</span><b id="repActive">0</b></div><div class="report-row"><span>Overdue</span><b id="repOverdue">0</b></div><div class="report-row"><span>Closed / Paid</span><b id="repClosed">0</b></div></div></div>
-      </section>
-      <section class="section" id="page-settings">
-        <div class="page-head"><div><div class="eyebrow">CONFIGURATION</div><h2>System Settings</h2><p>Configure the lending business information and system preferences.</p></div></div>
-        <div class="panel"><div class="panel-head"><div><h3>Business Profile</h3><p>Displayed on the system interface and printed reports.</p></div></div><div class="panel-body"><div class="form-grid"><div class="field"><label>BUSINESS NAME</label><input id="businessName" value="3R Lending"></div><div class="field"><label>CONTACT NUMBER</label><input id="businessContact" placeholder="09XX XXX XXXX"></div><div class="field"><label>BUSINESS ADDRESS</label><input id="businessAddress" placeholder="Business address"></div><div class="field"><label>CURRENCY</label><select id="currency"><option value="PHP">PHP – Philippine Peso (₱)</option></select></div></div><p class="notice">Connect this page to your Google Apps Script backend to save settings permanently and synchronize records across users.</p><button class="btn btn-primary" style="margin-top:15px" onclick="saveSettings()">Save Settings</button></div></div>
-      </section>
+  <div class="app">
+
+    <header>
+      <div class="brand">3R <span>LENDING</span></div>
+
+      <a
+        class="open-btn"
+        href="https://script.google.com/macros/s/AKfycbxmQIzc0y2ovFNDBFR_RtzPyVYiM6ztKh4eqHAXnEPoEI7wlla3LqV-V2JpZ6SPIT3h5Q/exec"
+        target="_blank"
+        rel="noopener">
+        OPEN FULL SYSTEM ↗
+      </a>
+    </header>
+
+    <main>
+      <iframe
+        src="https://script.google.com/macros/s/AKfycbxmQIzc0y2ovFNDBFR_RtzPyVYiM6ztKh4eqHAXnEPoEI7wlla3LqV-V2JpZ6SPIT3h5Q/exec"
+        title="3R Lending Management System"
+        allow="clipboard-read; clipboard-write"
+        loading="eager">
+      </iframe>
+    </main>
+
+    <div class="footer">
+      © 2026 3R Lending Management System
     </div>
-  </main>
-</div>
 
-<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Add Record</h3><button class="close" onclick="closeModal()">×</button></div><div class="modal-body"><form id="recordForm" onsubmit="submitForm(event)"><div class="form-grid" id="formFields"></div><p class="notice" id="formNotice">Fields marked are required. Amounts are in Philippine Peso (PHP).</p></form></div><div class="modal-foot"><button class="btn btn-light" onclick="closeModal()">Cancel</button><button class="btn btn-gold" form="recordForm" type="submit">Save Record</button></div></div></div>
-<div class="toast" id="toast"></div>
-
-<script>
-  // Front-end demo data. Replace the local adapter with your Code.gs functions for live Sheets storage.
-  const STORE_KEY='3r_lending_demo_v1';
-  const today=()=>new Date().toISOString().slice(0,10);
-  const money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let db=loadDB(), modalType='';
-  function loadDB(){try{const v=JSON.parse(localStorage.getItem(STORE_KEY));if(v)return v}catch(e){}return {borrowers:[],loans:[],payments:[],settings:{}}}
-  function saveDB(){localStorage.setItem(STORE_KEY,JSON.stringify(db));}
-  function id(prefix){return prefix+'-'+Date.now().toString().slice(-7)}
-  function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-  function statusClass(s){return ({Active:'active',Paid:'paid',Closed:'closed',Overdue:'overdue',Pending:'pending',Defaulted:'defaulted'})[s]||'pending'}
-  function statusFor(loan){if(loan.balance<=0)return 'Paid';if(loan.dueDate&&loan.dueDate<today())return 'Overdue';return loan.status||'Active'}
-  function borrowerName(bid){return db.borrowers.find(b=>b.id===bid)?.name||'Unknown borrower'}
-  function showPage(page){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');document.querySelectorAll('#navigation button,[data-page="settings"]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.getElementById('crumb').textContent=({dashboard:'Dashboard',borrowers:'Borrowers',loans:'Loan Accounts',payments:'Payments',ledger:'Loan Ledger',reports:'Reports',settings:'Settings'})[page];document.getElementById('sidebar').classList.remove('open');renderAll()}
-  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-  document.getElementById('mobileMenu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
-  function renderAll(){renderDashboard();renderBorrowers();renderLoans();renderPayments();renderLedgerOptions();renderReports()}
-  function renderDashboard(){
-    const active=db.loans.filter(l=>statusFor(l)==='Active'||statusFor(l)==='Overdue'),portfolio=db.loans.reduce((s,l)=>s+Number(l.balance||0),0),month=new Date().toISOString().slice(0,7),collected=db.payments.filter(p=>p.date?.slice(0,7)===month).reduce((s,p)=>s+Number(p.amount||0),0);
-    statPortfolio.textContent=money(portfolio);statLoans.textContent=active.length;statBorrowers.textContent=db.borrowers.length;statCollected.textContent=money(collected);
-    recentLoans.innerHTML=db.loans.slice().reverse().slice(0,6).map(l=>`<tr><td><div class="name-cell">${esc(l.id)}</div><div class="sub-cell">${esc(borrowerName(l.borrowerId))}</div></td><td class="money">${money(l.principal)}</td><td class="money">${money(l.totalPayable)}</td><td class="money">${money(l.balance)}</td><td>${esc(l.dueDate||'—')}</td><td><span class="badge ${statusClass(statusFor(l))}">${statusFor(l)}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No loan accounts yet. Create your first loan.</td></tr>';
-    drawChart();
-  }
-  let chart;
-  function drawChart(){const el=document.getElementById('collectionChart');if(!el||!window.Chart)return;const labels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const vals=labels.map((_,i)=>db.payments.filter(p=>new Date(p.date).getMonth()===i&&new Date(p.date).getFullYear()===new Date().getFullYear()).reduce((s,p)=>s+Number(p.amount||0),0));if(chart)chart.destroy();chart=new Chart(el,{type:'bar',data:{labels,datasets:[{label:'Collections',data:vals,backgroundColor:'#d9ad58',borderRadius:6,maxBarThickness:28}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,grid:{color:'#edf0f4'},ticks:{font:{size:9},callback:v=>'₱'+Number(v).toLocaleString()}}}}})}
-  function renderBorrowers(){const q=(document.getElementById('borrowerSearch')?.value||'').toLowerCase();const rows=db.borrowers.filter(b=>(b.name+' '+b.id+' '+b.phone).toLowerCase().includes(q));borrowerCount.textContent=db.borrowers.length+' registered borrowers';borrowerRows.innerHTML=rows.map(b=>`<tr><td class="name-cell">${esc(b.id)}</td><td><div class="name-cell">${esc(b.name)}</div><div class="sub-cell">${esc(b.email||'')}</div></td><td>${esc(b.phone||'—')}</td><td>${esc(b.address||'—')}</td><td>${esc(b.created||'—')}</td><td><button class="action" title="View borrower" onclick="viewBorrower('${b.id}')">⋯</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No borrower records found.</td></tr>'}
-  function renderLoans(){const q=(document.getElementById('loanSearch')?.value||'').toLowerCase();const rows=db.loans.filter(l=>(l.id+' '+borrowerName(l.borrowerId)).toLowerCase().includes(q));loanRows.innerHTML=rows.map(l=>`<tr><td><div class="name-cell">${esc(l.id)}</div><div class="sub-cell">${esc(borrowerName(l.borrowerId))}</div></td><td>${esc(l.dateReleased)}</td><td class="money">${money(l.principal)}</td><td>${Number(l.rate||0)}%</td><td class="money">${money(l.totalPayable)}</td><td class="money">${money(l.totalPaid)}</td><td class="money">${money(l.balance)}</td><td>${esc(l.dueDate||'—')}</td><td><span class="badge ${statusClass(statusFor(l))}">${statusFor(l)}</span></td></tr>`).join('')||'<tr><td colspan="9" class="empty">No loan accounts found.</td></tr>'}
-  function renderPayments(){const q=(document.getElementById('paymentSearch')?.value||'').toLowerCase();const rows=db.payments.filter(p=>(p.id+' '+p.loanId+' '+borrowerName(p.borrowerId)).toLowerCase().includes(q));paymentRows.innerHTML=rows.slice().reverse().map(p=>`<tr><td class="name-cell">${esc(p.id)}</td><td>${esc(p.date)}</td><td>${esc(borrowerName(p.borrowerId))}</td><td>${esc(p.loanId)}</td><td class="money">${money(p.amount)}</td><td>${esc(p.method||'Cash')}</td><td>${esc(p.reference||'—')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No payment transactions found.</td></tr>'}
-  function renderLedgerOptions(){const s=document.getElementById('ledgerLoan');if(!s)return;const old=s.value;s.innerHTML='<option value="">Select loan account</option>'+db.loans.map(l=>`<option value="${esc(l.id)}">${esc(l.id)} — ${esc(borrowerName(l.borrowerId))}</option>`).join('');s.value=old}
-  function renderLedger(){const loan=db.loans.find(l=>l.id===ledgerLoan.value);if(!loan){ledgerRows.innerHTML='<tr><td colspan="6" class="empty">Select a loan account to view ledger.</td></tr>';return}let balance=loan.totalPayable;const tx=db.payments.filter(p=>p.loanId===loan.id).sort((a,b)=>a.date.localeCompare(b.date));let rows=`<tr><td>${esc(loan.dateReleased)}</td><td>Loan release / payable</td><td>${esc(loan.id)}</td><td class="money">${money(loan.totalPayable)}</td><td>—</td><td class="money">${money(balance)}</td></tr>`;tx.forEach(p=>{balance-=Number(p.amount);rows+=`<tr><td>${esc(p.date)}</td><td>Payment received</td><td>${esc(p.id)}</td><td>—</td><td class="money">${money(p.amount)}</td><td class="money">${money(Math.max(0,balance))}</td></tr>`});ledgerRows.innerHTML=rows}
-  function renderReports(){const principal=db.loans.reduce((s,l)=>s+Number(l.principal),0),payable=db.loans.reduce((s,l)=>s+Number(l.totalPayable),0),balance=db.loans.reduce((s,l)=>s+Number(l.balance),0),collected=db.payments.reduce((s,p)=>s+Number(p.amount),0);repPrincipal.textContent=money(principal);repPayable.textContent=money(payable);repBalance.textContent=money(balance);repCollected.textContent=money(collected);repTransactions.textContent=db.payments.length;repAverage.textContent=money(db.payments.length?collected/db.payments.length:0);repActive.textContent=db.loans.filter(l=>statusFor(l)==='Active').length;repOverdue.textContent=db.loans.filter(l=>statusFor(l)==='Overdue').length;repClosed.textContent=db.loans.filter(l=>statusFor(l)==='Paid'||statusFor(l)==='Closed').length}
-  function openModal(type){modalType=type;const fields=document.getElementById('formFields');const forms={
-    borrower:{title:'Register Borrower',fields:[['name','Borrower Full Name','text',1],['phone','Mobile Number','tel',1],['email','Email Address','email'],['address','Complete Address','text'],['idNumber','Valid ID / Reference No.','text'],['notes','Notes','textarea']]},
-    loan:{title:'Create Loan Account',fields:[['borrowerId','Borrower','borrower',1],['dateReleased','Date Released','date',1],['principal','Principal Amount (₱)','number',1],['rate','Interest Rate (%)','number',1],['interestType','Interest Type','interest'],['termCount','Term Count','number',1],['termUnit','Term Unit','term'],['paymentFrequency','Payment Frequency','frequency'],['dueDate','Due Date','date',1],['penaltyRate','Penalty Rate (%)','number'],['notes','Loan Notes','textarea']]},
-    payment:{title:'Record Loan Payment',fields:[['loanId','Loan Account','loan',1],['date','Payment Date','date',1],['amount','Amount Received (₱)','number',1],['method','Payment Method','method'],['reference','OR / Reference No.','text'],['notes','Remarks','textarea']]}
-  };const cfg=forms[type];document.getElementById('modalTitle').textContent=cfg.title;fields.innerHTML=cfg.fields.map(([name,label,kind,req])=>{let input='';if(kind==='borrower')input=`<select name="${name}" required><option value="">Select borrower</option>${db.borrowers.map(b=>`<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.id)})</option>`).join('')}</select>`;else if(kind==='loan')input=`<select name="${name}" required><option value="">Select loan</option>${db.loans.filter(l=>l.balance>0).map(l=>`<option value="${esc(l.id)}">${esc(l.id)} — ${esc(borrowerName(l.borrowerId))} (${money(l.balance)})</option>`).join('')}</select>`;else if(kind==='textarea')input=`<textarea name="${name}"></textarea>`;else if(kind==='interest')input=`<select name="${name}"><option value="Flat">Flat</option><option value="Diminishing">Diminishing</option></select>`;else if(kind==='term')input=`<select name="${name}"><option>Days</option><option>Weeks</option><option>Months</option></select>`;else if(kind==='frequency')input=`<select name="${name}"><option>Daily</option><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option><option>Bullet</option></select>`;else if(kind==='method')input=`<select name="${name}"><option>Cash</option><option>GCash</option><option>Bank Transfer</option><option>Maya</option><option>Other</option></select>`;else input=`<input name="${name}" type="${kind}" ${kind==='number'?'min="0" step="0.01"':''} ${req?'required':''} ${kind==='date'?'value="'+today()+'"':''}>`;return `<div class="field ${kind==='textarea'?'full':''}"><label>${label.toUpperCase()}${req?' *':''}</label>${input}</div>`}).join('');document.getElementById('modalBackdrop').classList.add('show')}
-  function closeModal(){document.getElementById('modalBackdrop').classList.remove('show')}
-  function submitForm(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());if(modalType==='borrower'){db.borrowers.push({id:id('BRW'),...d,created:today()});toast('Borrower registered successfully.')}
-    if(modalType==='loan'){const principal=+d.principal,rate=+d.rate,terms=Math.max(1,+d.termCount),interest=d.interestType==='Flat'?principal*(rate/100)*terms:principal*(rate/100)*terms;const total=principal+interest;db.loans.push({id:id('LN'),...d,principal,rate,totalPayable:total,totalPaid:0,balance:total,status:'Active'});toast('Loan account created.')}
-    if(modalType==='payment'){const loan=db.loans.find(l=>l.id===d.loanId),amount=+d.amount;if(!loan||amount<=0){toast('Please enter a valid loan and payment amount.');return}if(amount>loan.balance){toast('Payment exceeds the outstanding balance.');return}db.payments.push({id:id('OR'),...d,amount,borrowerId:loan.borrowerId});loan.totalPaid+=amount;loan.balance=Math.max(0,loan.totalPayable-loan.totalPaid);if(loan.balance===0)loan.status='Paid';toast('Payment recorded successfully.')}
-    saveDB();closeModal();renderAll();e.target.reset()}
-  function viewBorrower(bid){const b=db.borrowers.find(x=>x.id===bid);if(!b)return;const loans=db.loans.filter(l=>l.borrowerId===bid);alert(`${b.name}\n${b.phone||''}\n${b.address||''}\n\nLoan accounts: ${loans.length}\nOutstanding: ${money(loans.reduce((s,l)=>s+l.balance,0))}`)}
-  function saveSettings(){db.settings={name:businessName.value,contact:businessContact.value,address:businessAddress.value,currency:currency.value};saveDB();toast('Settings saved on this browser.')}
-  function init(){const d=new Date();topDate.textContent=d.toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});systemDate.textContent=d.toLocaleDateString('en-PH');if(db.settings.name)businessName.value=db.settings.name;if(db.settings.contact)businessContact.value=db.settings.contact;if(db.settings.address)businessAddress.value=db.settings.address;renderAll()}
-  init();
-
-  // GOOGLE APPS SCRIPT CONNECTION GUIDE:
-  // Replace local save/load operations with google.script.run calls to your server functions.
-  // Suggested server functions: getDashboardData(), getBorrowers(), saveBorrower(data),
-  // getLoans(), createLoan(data), recordPayment(data), getLoanLedger(loanId), getReports().
-  // Example:
-  // google.script.run.withSuccessHandler(data => { db = data; renderAll(); }).getAppData();
-</script>
+  </div>
 </body>
-</html>'''
-
-path = Path("/mnt/data/Index.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created {path} ({path.stat().st_size:,} bytes)")
+</html>
