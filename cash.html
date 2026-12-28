@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3R Lending App</title>
+  <title>RM CAPITAL</title>
 
   <!-- Browser Tab / Favicon Icons -->
   <link rel="icon" type="image/jpeg" href="3rlogo.jpeg">
@@ -12,54 +12,1023 @@
   <!-- iOS / Home Screen App Icon -->
   <link rel="apple-touch-icon" href="3rlogo.jpeg">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="3R Lending">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="RM CAPITAL">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <!-- Android / Theme Color -->
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
 
-  <!-- Link Preview Icons (Facebook, Messenger, WhatsApp, Viber, etc.) -->
-  <meta property="og:title" content="3R Lending App">
-  <meta property="og:description" content="3R Lending App Portal">
+  <!-- Link Preview Icons -->
+  <meta property="og:title" content="RM CAPITAL">
+  <meta property="og:description" content="RM CAPITAL Client & Operations Portal">
   <meta property="og:image" content="3rlogo.jpeg">
   <meta property="og:type" content="website">
 
   <!-- Twitter / X Card Preview -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="3R Lending App">
-  <meta name="twitter:description" content="3R Lending App Portal">
+  <meta name="twitter:title" content="RM CAPITAL">
+  <meta name="twitter:description" content="RM CAPITAL Client & Operations Portal">
   <meta name="twitter:image" content="3rlogo.jpeg">
 
   <style>
+    :root {
+      --bg-primary: #ffffff;
+      --navy-950: #090f1d;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --brand-blue: #2563eb;
+      --brand-blue-soft: rgba(37, 99, 235, 0.14);
+      --gold-300: #fde68a;
+      --gold-500: #f59e0b;
+      --gold-700: #b45309;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       height: 100%;
       width: 100%;
       overflow: hidden;
-      background-color: #f4f6f9;
+      background-color: var(--bg-primary);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--navy-900);
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* Full-screen iframe */
     iframe {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: none;
+      background: #ffffff;
+      opacity: 0;
+      transform: scale(0.99);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+    }
+
+    iframe.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Shield overlay while dragging so iframe doesn't intercept pointer events */
+    #dragShield {
+      position: fixed;
+      inset: 0;
+      z-index: 8850;
+      display: none;
+      cursor: grabbing;
+      touch-action: none;
+    }
+
+    #dragShield.active {
+      display: block;
+    }
+
+    /* Professional Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.08), transparent 46%),
+        radial-gradient(circle at 82% 82%, rgba(245, 158, 11, 0.08), transparent 46%),
+        linear-gradient(160deg, #f8fafc 0%, #eef2f6 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.6s var(--ease-out-expo), visibility 0.6s ease;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Subtle Ambient Peso Coins Layer */
+    .peso-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .peso-coin {
+      position: absolute;
+      bottom: -56px;
+      left: var(--x, 50%);
+      width: var(--size, 30px);
+      height: var(--size, 30px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: calc(var(--size, 30px) * 0.48);
+      color: rgba(15, 23, 42, 0.72);
+      background: radial-gradient(circle at 30% 30%, var(--gold-300) 0%, var(--gold-500) 70%, var(--gold-700) 100%);
+      box-shadow: 0 8px 20px rgba(180, 83, 9, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: pesoDrift var(--duration, 8s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) infinite;
+    }
+
+    @keyframes pesoDrift {
+      0% { transform: translate3d(0, 0, 0) scale(0.88); opacity: 0; }
+      18% { opacity: var(--alpha, 0.28); }
+      50% { transform: translate3d(var(--drift, 16px), -54vh, 0) scale(1); opacity: var(--alpha, 0.28); }
+      82% { opacity: var(--alpha, 0.28); }
+      100% { transform: translate3d(calc(var(--drift, 16px) * -0.4), -114vh, 0) scale(0.92); opacity: 0; }
+    }
+
+    /* Center Brand Card */
+    .splash-card {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 40px 44px 36px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08), 0 2px 10px rgba(15, 23, 42, 0.03);
+      animation: cardEnter 0.8s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .logo-wrap::before {
+      content: "";
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      border: 1.5px solid rgba(37, 99, 235, 0.22);
+      animation: haloPulse 2.6s ease-in-out infinite;
+    }
+
+    .logo-wrap img {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 22px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.45; }
+      50% { transform: scale(1.08); opacity: 0.9; }
+    }
+
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--navy-900);
+      line-height: 1.2;
+    }
+
+    .brand-tagline {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+    }
+
+    .peso-status {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px 6px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .peso-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-900);
+      background: radial-gradient(circle at 30% 30%, var(--gold-300) 0%, var(--gold-500) 70%, var(--gold-700) 100%);
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.22);
+      animation: badgeBreath 2.2s ease-in-out infinite;
+    }
+
+    @keyframes badgeBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .splash-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--navy-700);
+    }
+
+    .splash-loader {
+      margin-top: 18px;
+      width: 190px;
+      height: 3.5px;
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .splash-loader-bar {
+      width: 44%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand-blue), var(--gold-500));
+      border-radius: 999px;
+      animation: slideBar 1.4s var(--ease-out-expo) infinite;
+    }
+
+    @keyframes slideBar {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(330%); }
+    }
+
+    /* ============================================
+       AssistiveTouch Floating Button (Install Trigger)
+       ============================================ */
+    #assistiveBtn {
+      position: fixed;
+      top: auto;
+      right: 14px;
+      bottom: 84px;
+      z-index: 8900;
+      width: 56px;
+      height: 56px;
+      border-radius: 17px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 12px 28px rgba(9, 15, 29, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.85);
+      transition:
+        opacity 0.35s ease,
+        transform 0.25s var(--ease-out-expo),
+        left 0.32s var(--ease-out-expo),
+        top 0.32s var(--ease-out-expo),
+        background-color 0.25s ease;
+    }
+
+    #assistiveBtn.show {
+      opacity: 0.52;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    #assistiveBtn.show.active,
+    #assistiveBtn.show:hover,
+    #assistiveBtn.show:focus-visible {
+      opacity: 1;
+      background: rgba(15, 23, 42, 0.92);
+      outline: none;
+    }
+
+    #assistiveBtn.dragging {
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      cursor: grabbing;
+      opacity: 1;
+      transform: scale(1.07);
+    }
+
+    .at-ring-outer {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .at-ring-mid {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .at-ring-mid img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    /* Small gold download badge dot on AssistiveTouch button */
+    .at-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: var(--navy-950);
+      border: 2px solid var(--navy-900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(9, 15, 29, 0.35);
+      pointer-events: none;
+    }
+
+    /* Clean Install Instructions Drawer */
+    #installSheet {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      width: calc(100% - 36px);
+      max-width: 368px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: 0 26px 56px rgba(9, 15, 29, 0.44);
+      z-index: 9000;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px) scale(0.97);
+      transition: opacity 0.3s var(--ease-out-expo), transform 0.3s var(--ease-out-expo);
+    }
+
+    #installSheet.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-top img {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sheet-title strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .sheet-title span {
+      display: block;
+      font-size: 11px;
+      color: var(--slate-400);
+      margin-top: 2px;
+    }
+
+    #closeSheet {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--slate-400);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    #closeSheet:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .device-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 11px;
+      margin-bottom: 14px;
+    }
+
+    .device-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .device-btn.active {
+      background: var(--brand-blue);
+      color: #ffffff;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.28);
+      color: #93c5fd;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .sheet-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #primaryActionBtn {
+      flex: 1;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: var(--navy-950);
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    #primaryActionBtn:hover { filter: brightness(1.04); }
+    #primaryActionBtn:active { transform: scale(0.98); }
+
+    #hideForeverBtn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    #hideForeverBtn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    #statusMsg {
+      margin-top: 9px;
+      font-size: 11px;
+      color: #93c5fd;
+      text-align: center;
+      min-height: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .splash-card {
+        padding: 32px 28px 28px;
+        width: calc(100% - 40px);
+      }
+      #installSheet {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%) translateY(16px) scale(0.97);
+        width: calc(100% - 24px);
+      }
+      #installSheet.open {
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .peso-coin, .logo-wrap::before, .peso-badge, .splash-loader-bar, .splash-card {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="peso-layer" aria-hidden="true">
+      <div class="peso-coin" style="--x: 9%; --size: 28px; --duration: 7.4s; --delay: 0s; --drift: 16px; --alpha: 0.28;">₱</div>
+      <div class="peso-coin" style="--x: 24%; --size: 34px; --duration: 8.6s; --delay: 1.2s; --drift: -18px; --alpha: 0.3;">₱</div>
+      <div class="peso-coin" style="--x: 42%; --size: 26px; --duration: 7.1s; --delay: 2.1s; --drift: 14px; --alpha: 0.24;">₱</div>
+      <div class="peso-coin" style="--x: 60%; --size: 36px; --duration: 8.2s; --delay: 0.6s; --drift: -16px; --alpha: 0.28;">₱</div>
+      <div class="peso-coin" style="--x: 78%; --size: 30px; --duration: 7.8s; --delay: 1.6s; --drift: 18px; --alpha: 0.26;">₱</div>
+      <div class="peso-coin" style="--x: 91%; --size: 26px; --duration: 7.2s; --delay: 2.6s; --drift: -14px; --alpha: 0.24;">₱</div>
+    </div>
+
+    <div class="splash-card">
+      <div class="logo-wrap">
+        <img src="3rlogo.jpeg" alt="RM CAPITAL Logo">
+      </div>
+      <div class="brand-name">RM CAPITAL</div>
+      <div class="brand-tagline">Secure Financial Portal</div>
+
+      <div class="peso-status">
+        <div class="peso-badge" aria-hidden="true">₱</div>
+        <div class="splash-label">Initializing Workspace...</div>
+      </div>
+
+      <div class="splash-loader">
+        <div class="splash-loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shield overlay so iframe doesn't capture drag events -->
+  <div id="dragShield" aria-hidden="true"></div>
+
+  <!-- Full-view App -->
   <iframe
+    id="appFrame"
     src="https://script.google.com/macros/s/AKfycbxmQIzc0y2ovFNDBFR_RtzPyVYiM6ztKh4eqHAXnEPoEI7wlla3LqV-V2JpZ6SPIT3h5Q/exec"
     allowfullscreen
     allow="fullscreen">
   </iframe>
+
+  <!-- AssistiveTouch-Style Floating Download Button (Primary View Only) -->
+  <button
+    id="assistiveBtn"
+    type="button"
+    aria-label="Quick Install RM CAPITAL"
+    title="Tap to install · Drag to move"
+  >
+    <span class="at-ring-outer" aria-hidden="true">
+      <span class="at-ring-mid">
+        <img src="3rlogo.jpeg" alt="">
+      </span>
+    </span>
+    <span class="at-badge" aria-hidden="true">↓</span>
+  </button>
+
+  <!-- Clean Install Guide Drawer -->
+  <div id="installSheet" role="dialog" aria-label="Quick Install RM CAPITAL">
+    <div class="sheet-top">
+      <img src="3rlogo.jpeg" alt="RM CAPITAL Icon">
+      <div class="sheet-title">
+        <strong>Quick Install RM CAPITAL</strong>
+        <span id="detectedMode">Auto-detected device</span>
+      </div>
+      <button id="closeSheet" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="device-pills" role="tablist" aria-label="Choose device">
+      <button class="device-btn" data-mode="android" type="button">Android</button>
+      <button class="device-btn" data-mode="ios" type="button">iOS</button>
+      <button class="device-btn" data-mode="windows" type="button">Windows</button>
+      <button class="device-btn" data-mode="any" type="button">Other</button>
+    </div>
+
+    <ol class="steps-list" id="stepsList"></ol>
+
+    <div class="sheet-footer">
+      <button id="primaryActionBtn" type="button">Quick Install RM CAPITAL</button>
+      <button id="hideForeverBtn" type="button">Hide</button>
+    </div>
+    <div id="statusMsg" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const splash = document.getElementById('splash');
+    const iframe = document.getElementById('appFrame');
+    let revealed = false;
+
+    function showApp() {
+      if (revealed) return;
+      revealed = true;
+      splash.classList.add('hide');
+      iframe.classList.add('visible');
+      maybeShowAssistBtn();
+    }
+
+    iframe.addEventListener('load', () => setTimeout(showApp, 800));
+    setTimeout(showApp, 3200);
+
+    // Inline Web App Manifest
+    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+    const iconUrl = new URL('3rlogo.jpeg', baseUrl).href;
+    const manifest = {
+      name: 'RM CAPITAL',
+      short_name: 'RM CAPITAL',
+      description: 'RM CAPITAL Client & Operations Portal',
+      start_url: baseUrl,
+      display: 'standalone',
+      background_color: '#f8fafc',
+      theme_color: '#0f172a',
+      orientation: 'portrait',
+      icons: [
+        { src: iconUrl, sizes: '192x192', type: 'image/jpeg', purpose: 'any maskable' },
+        { src: iconUrl, sizes: '512x512', type: 'image/jpeg', purpose: 'any maskable' }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    // Inline Service Worker attempt
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', () => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+        self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request)));
+      `;
+      try {
+        const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }));
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {}
+    }
+
+    // Floating AssistiveTouch & Quick Install Logic (Primary Browser View Only)
+    const assistiveBtn = document.getElementById('assistiveBtn');
+    const dragShield = document.getElementById('dragShield');
+    const installSheet = document.getElementById('installSheet');
+    const detectedModeEl = document.getElementById('detectedMode');
+    const stepsList = document.getElementById('stepsList');
+    const primaryActionBtn = document.getElementById('primaryActionBtn');
+    const closeSheet = document.getElementById('closeSheet');
+    const hideForeverBtn = document.getElementById('hideForeverBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const deviceBtns = Array.from(document.querySelectorAll('.device-btn'));
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isInIframe = window.self !== window.top;
+    const isDismissed = localStorage.getItem('rmc_install_hidden') === '1';
+    const isPrimaryBrowserView = !isStandalone && !isInIframe && !isDismissed;
+
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    const isAndroid = /Android/i.test(ua);
+    const isWindows = /Windows/i.test(ua);
+
+    let deferredPrompt = null;
+    let currentMode = isAndroid ? 'android' : isIOS ? 'ios' : isWindows ? 'windows' : 'any';
+
+    const modeConfig = {
+      android: {
+        label: 'Detected: Android',
+        cta: 'Quick Install RM CAPITAL',
+        steps: [
+          'Tap “Quick Install RM CAPITAL” below.',
+          'Or open Chrome menu (⋮) and choose “Install app”.',
+          'Launch RM CAPITAL anytime from your Home Screen.'
+        ]
+      },
+      ios: {
+        label: 'Detected: iOS (iPhone / iPad)',
+        cta: 'Install RM CAPITAL',
+        steps: [
+          'Open this page in Safari.',
+          'Tap the Share button (↑) at the bottom bar.',
+          'Select “Add to Home Screen”, then tap “Add”.'
+        ]
+      },
+      windows: {
+        label: 'Detected: Windows PC',
+        cta: 'Download',
+        steps: [
+          'Click Install / Download below.',
+          'Or click the install icon in your browser address bar.',
+          'Pin RM CAPITAL to your Desktop or Taskbar.'
+        ]
+      },
+      any: {
+        label: 'Detected: Any Browser / Device',
+        cta: 'Download Launcher',
+        steps: [
+          'Open your browser menu (⋮ or ⋯).',
+          'Select “Install app” or “Add to Home Screen”.',
+          'Or download the portable launcher file below.'
+        ]
+      }
+    };
+
+    // AssistiveTouch Drag, Edge-Snap & Idle Dimming
+    const EDGE_MARGIN = 12;
+    const POS_KEY = 'rmc_assistive_pos';
+    let isDragging = false;
+    let hasMoved = false;
+    let startX = 0, startY = 0;
+    let origLeft = 0, origTop = 0;
+    let idleTimer = null;
+
+    function clamp(val, min, max) {
+      return Math.min(Math.max(val, min), max);
+    }
+
+    function wakeBtn() {
+      assistiveBtn.classList.add('active');
+      clearTimeout(idleTimer);
+      if (!isDragging && !installSheet.classList.contains('open')) {
+        idleTimer = setTimeout(() => assistiveBtn.classList.remove('active'), 3000);
+      }
+    }
+
+    function setBtnPos(left, top) {
+      const w = assistiveBtn.offsetWidth || 56;
+      const h = assistiveBtn.offsetHeight || 56;
+      const finalLeft = clamp(left, EDGE_MARGIN, window.innerWidth - w - EDGE_MARGIN);
+      const finalTop = clamp(top, EDGE_MARGIN, window.innerHeight - h - EDGE_MARGIN);
+      assistiveBtn.style.left = `${finalLeft}px`;
+      assistiveBtn.style.top = `${finalTop}px`;
+      assistiveBtn.style.right = 'auto';
+      assistiveBtn.style.bottom = 'auto';
+      return { left: finalLeft, top: finalTop };
+    }
+
+    function snapBtnToEdge(left, top) {
+      const w = assistiveBtn.offsetWidth || 56;
+      const midX = left + w / 2;
+      const targetLeft = midX < window.innerWidth / 2
+        ? EDGE_MARGIN
+        : window.innerWidth - w - EDGE_MARGIN;
+      const saved = setBtnPos(targetLeft, top);
+      try {
+        localStorage.setItem(POS_KEY, JSON.stringify(saved));
+      } catch (e) {}
+    }
+
+    function initBtnPos() {
+      const w = assistiveBtn.offsetWidth || 56;
+      const h = assistiveBtn.offsetHeight || 56;
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(POS_KEY));
+      } catch (e) {}
+      if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+        snapBtnToEdge(saved.left, saved.top);
+      } else {
+        setBtnPos(window.innerWidth - w - EDGE_MARGIN, window.innerHeight - h - 84);
+      }
+    }
+
+    assistiveBtn.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
+      hasMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = assistiveBtn.getBoundingClientRect();
+      origLeft = rect.left;
+      origTop = rect.top;
+      assistiveBtn.classList.add('dragging');
+      dragShield.classList.add('active');
+      try { assistiveBtn.setPointerCapture(e.pointerId); } catch (_) {}
+      wakeBtn();
+    });
+
+    assistiveBtn.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!hasMoved && Math.hypot(dx, dy) > 6) {
+        hasMoved = true;
+      }
+      if (hasMoved) {
+        setBtnPos(origLeft + dx, origTop + dy);
+      }
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      assistiveBtn.classList.remove('dragging');
+      dragShield.classList.remove('active');
+      try { assistiveBtn.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      if (hasMoved) {
+        const rect = assistiveBtn.getBoundingClientRect();
+        snapBtnToEdge(rect.left, rect.top);
+        wakeBtn();
+      } else {
+        openSheet();
+      }
+    }
+
+    assistiveBtn.addEventListener('pointerup', endDrag);
+    assistiveBtn.addEventListener('pointercancel', endDrag);
+
+    window.addEventListener('resize', () => {
+      if (!assistiveBtn.classList.contains('show')) return;
+      const rect = assistiveBtn.getBoundingClientRect();
+      snapBtnToEdge(rect.left, rect.top);
+    });
+
+    // Install Drawer Logic
+    function renderMode(mode) {
+      currentMode = mode;
+      const cfg = modeConfig[mode] || modeConfig.any;
+      detectedModeEl.textContent = cfg.label;
+      primaryActionBtn.textContent = (deferredPrompt && mode !== 'ios') ? 'Quick Install RM CAPITAL' : cfg.cta;
+      statusMsg.textContent = '';
+
+      stepsList.innerHTML = cfg.steps
+        .map((step, i) => `<li><span class="step-num">${i + 1}</span><span>${step}</span></li>`)
+        .join('');
+
+      deviceBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+    }
+
+    function maybeShowAssistBtn() {
+      if (!isPrimaryBrowserView) return;
+      initBtnPos();
+      assistiveBtn.classList.add('show');
+      wakeBtn();
+    }
+
+    function openSheet() {
+      installSheet.classList.add('open');
+      assistiveBtn.classList.remove('show');
+      clearTimeout(idleTimer);
+    }
+
+    function closeSheetToBtn() {
+      installSheet.classList.remove('open');
+      if (isPrimaryBrowserView && localStorage.getItem('rmc_install_hidden') !== '1') {
+        assistiveBtn.classList.add('show');
+        wakeBtn();
+      }
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function handleQuickInstall() {
+      if (deferredPrompt && currentMode !== 'ios') {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installSheet.classList.remove('open');
+          assistiveBtn.classList.remove('show');
+        }
+        deferredPrompt = null;
+        return;
+      }
+
+      if (!installSheet.classList.contains('open')) {
+        openSheet();
+      }
+
+      if (currentMode === 'windows') {
+        triggerDownload('RM-CAPITAL.url', `[InternetShortcut]\r\nURL=${baseUrl}\r\nIconIndex=0\r\n`, 'text/plain');
+        statusMsg.textContent = 'Downloaded RM-CAPITAL.url';
+        return;
+      }
+
+      if (currentMode === 'ios') {
+        const webloc = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>${baseUrl}</string></dict></plist>`;
+        triggerDownload('RM-CAPITAL.webloc', webloc, 'application/xml');
+        statusMsg.textContent = 'Shortcut saved. For an app icon, use Safari Share → Add to Home Screen.';
+        return;
+      }
+
+      triggerDownload(
+        'RM-CAPITAL-Launcher.html',
+        `<!doctype html><meta http-equiv="refresh" content="0;url=${baseUrl}"><title>RM CAPITAL</title><a href="${baseUrl}">Open RM CAPITAL</a>`,
+        'text/html'
+      );
+      statusMsg.textContent = 'Launcher downloaded successfully.';
+    }
+
+    closeSheet.addEventListener('click', closeSheetToBtn);
+    hideForeverBtn.addEventListener('click', () => {
+      localStorage.setItem('rmc_install_hidden', '1');
+      installSheet.classList.remove('open');
+      assistiveBtn.classList.remove('show');
+    });
+
+    deviceBtns.forEach((btn) => btn.addEventListener('click', () => renderMode(btn.dataset.mode)));
+    primaryActionBtn.addEventListener('click', handleQuickInstall);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      renderMode(currentMode);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installSheet.classList.remove('open');
+      assistiveBtn.classList.remove('show');
+      deferredPrompt = null;
+    });
+
+    renderMode(currentMode);
+  </script>
 </body>
 </html>
